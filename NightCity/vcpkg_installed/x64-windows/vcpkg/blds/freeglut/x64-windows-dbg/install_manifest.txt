@@ -1,0 +1,12 @@
+D:/CG_project/NightCity/NightCity/vcpkg_installed/x64-windows/vcpkg/pkgs/freeglut_x64-windows/debug/lib/freeglutd.lib
+D:/CG_project/NightCity/NightCity/vcpkg_installed/x64-windows/vcpkg/pkgs/freeglut_x64-windows/debug/bin/freeglutd.dll
+D:/CG_project/NightCity/NightCity/vcpkg_installed/x64-windows/vcpkg/pkgs/freeglut_x64-windows/debug/include/GL/freeglut.h
+D:/CG_project/NightCity/NightCity/vcpkg_installed/x64-windows/vcpkg/pkgs/freeglut_x64-windows/debug/include/GL/freeglut_ucall.h
+D:/CG_project/NightCity/NightCity/vcpkg_installed/x64-windows/vcpkg/pkgs/freeglut_x64-windows/debug/include/GL/freeglut_ext.h
+D:/CG_project/NightCity/NightCity/vcpkg_installed/x64-windows/vcpkg/pkgs/freeglut_x64-windows/debug/include/GL/freeglut_std.h
+D:/CG_project/NightCity/NightCity/vcpkg_installed/x64-windows/vcpkg/pkgs/freeglut_x64-windows/debug/include/GL/glut.h
+D:/CG_project/NightCity/NightCity/vcpkg_installed/x64-windows/vcpkg/pkgs/freeglut_x64-windows/debug/lib/pkgconfig/glut.pc
+D:/CG_project/NightCity/NightCity/vcpkg_installed/x64-windows/vcpkg/pkgs/freeglut_x64-windows/debug/lib/cmake/FreeGLUT/FreeGLUTTargets.cmake
+D:/CG_project/NightCity/NightCity/vcpkg_installed/x64-windows/vcpkg/pkgs/freeglut_x64-windows/debug/lib/cmake/FreeGLUT/FreeGLUTTargets-debug.cmake
+D:/CG_project/NightCity/NightCity/vcpkg_installed/x64-windows/vcpkg/pkgs/freeglut_x64-windows/debug/lib/cmake/FreeGLUT/FreeGLUTConfig.cmake
+D:/CG_project/NightCity/NightCity/vcpkg_installed/x64-windows/vcpkg/pkgs/freeglut_x64-windows/debug/lib/cmake/FreeGLUT/FreeGLUTConfigVersion.cmake
