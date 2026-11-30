@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="NightCity/NightCity.vcxproj" />
+  <Project Path="NightCity/NightCity.vcxproj" Id="770c4556-26ab-4cef-b97f-de6d02edd8ec" />
 </Solution>

@@ -23,7 +23,21 @@ void drawStreet() {
     glVertex3f(4, 0.01f, 50);
     glVertex3f(4, 0.01f, -50);
     glEnd();
+
 }
+
+void drawRoadLines() {
+    glColor3f(0.9f, 0.9f, 0.9f);
+    for (int z = -48; z < 50; z += 6) {
+        glBegin(GL_QUADS);
+        glVertex3f(-0.15f, 0.02f, z);
+        glVertex3f(-0.15f, 0.02f, z + 3);
+        glVertex3f(0.15f, 0.02f, z + 3);
+        glVertex3f(0.15f, 0.02f, z);
+        glEnd();
+    }
+}
+
 
 
 
@@ -53,13 +67,15 @@ void display() {
         drawBuilding(10, -40 + i * 11, 6, 10 + ((i + 1) % 3) * 5, 6);
     }
 
+    drawRoadLines();
 
+    drawProps();
     // test cube
-    glPushMatrix();
-    glTranslatef(0.0f, 1.0f, 0.0f);
-    glColor3f(0.9f, 0.6f, 0.2f);
-    glutSolidCube(2.0);
-    glPopMatrix();
+    //glPushMatrix();
+    //glTranslatef(0.0f, 1.0f, 0.0f);
+    //glColor3f(0.9f, 0.6f, 0.2f);
+    //glutSolidCube(2.0);
+    //glPopMatrix();
 
     drawCars();
     drawHUD();

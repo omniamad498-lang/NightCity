@@ -15,6 +15,8 @@ void drawSky();
 // Aya - Interaction
 void handleKey(unsigned char key);
 bool isNight();
-// Haneen - Polish
+// Haneen - Props
+void drawProps();
+// Omnia
 void drawHUD();
 

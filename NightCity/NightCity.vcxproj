@@ -145,6 +145,7 @@
     <ClCompile Include="lighting.cpp" />
     <ClCompile Include="NightCity.cpp" />
     <ClCompile Include="polish.cpp" />
+    <ClCompile Include="Props.cpp" />
     <ClCompile Include="sky.cpp" />
     <ClCompile Include="textures.cpp" />
   </ItemGroup>
