@@ -1,7 +1,0 @@
-Package: freeglut
-Version: 3.8.0
-Depends: opengl, vcpkg-cmake, vcpkg-cmake-config
-Architecture: x64-windows
-Multi-Arch: same
-Abi: b5929e0cd3de0b54625679e6c4d9616c880c6a631ba777039383879d44319206
-Description: A free OpenGL utility toolkit, the open-sourced alternative to the GLUT library.
