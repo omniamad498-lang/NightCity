@@ -2,6 +2,7 @@
 // Amin - Lighting
 void setupLighting();
 void updateLighting(float dt);
+void applyLights();          // called every frame right after gluLookAt
 // Omar - Textures
 void loadTextures();
 // Dina - Cars
@@ -19,4 +20,3 @@ bool isNight();
 void drawProps();
 // Omnia
 void drawHUD();
-
