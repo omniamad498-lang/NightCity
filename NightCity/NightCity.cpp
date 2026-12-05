@@ -104,6 +104,26 @@ static void drawQuadXZ(float x0, float z0, float x1, float z1, float y) {
     glEnd();
 }
 
+static void bindTexture2D(int id) {
+    glEnable(GL_TEXTURE_2D);
+    glBindTexture(GL_TEXTURE_2D, getTexture(id));
+}
+static void unbindTexture2D() {
+    glBindTexture(GL_TEXTURE_2D, 0);
+    glDisable(GL_TEXTURE_2D);
+}
+
+// Horizontal quad with world-scaled texture coordinates (one repeat per `tile` units)
+static void drawTexQuadXZ(float x0, float z0, float x1, float z1, float y, float tile) {
+    glNormal3f(0.0f, 1.0f, 0.0f);
+    glBegin(GL_QUADS);
+    glTexCoord2f(x0 / tile, z0 / tile); glVertex3f(x0, y, z0);
+    glTexCoord2f(x0 / tile, z1 / tile); glVertex3f(x0, y, z1);
+    glTexCoord2f(x1 / tile, z1 / tile); glVertex3f(x1, y, z1);
+    glTexCoord2f(x1 / tile, z0 / tile); glVertex3f(x1, y, z0);
+    glEnd();
+}
+
 // Soft round glow that always faces the camera (use with additive blending)
 static void drawHalo(float x, float y, float z, float R,
     float r, float g, float b, float a) {
@@ -193,14 +213,52 @@ static inline float streetFaceX(const Building& b) { return b.x + streetNormalX(
 
 static bool tooFar(float z) { return fabsf(z - cam.z) > cfg::DRAW_DISTANCE; }
 
+// Four wall faces of a building with texture coordinates.
+// u = 0..1 across a face (one tile = one face), v = height / 4.4 (two floors).
+static void drawBuildingBody(const Building& b) {
+    const float x0 = b.x - b.w * 0.5f, x1 = b.x + b.w * 0.5f;
+    const float z0 = b.z - b.d * 0.5f, z1 = b.z + b.d * 0.5f;
+    const float vt = b.h / 4.4f;
+    glBegin(GL_QUADS);
+    glNormal3f(1, 0, 0);
+    glTexCoord2f(0, 0);  glVertex3f(x1, 0.0f, z0);
+    glTexCoord2f(1, 0);  glVertex3f(x1, 0.0f, z1);
+    glTexCoord2f(1, vt); glVertex3f(x1, b.h, z1);
+    glTexCoord2f(0, vt); glVertex3f(x1, b.h, z0);
+    glNormal3f(-1, 0, 0);
+    glTexCoord2f(0, 0);  glVertex3f(x0, 0.0f, z0);
+    glTexCoord2f(1, 0);  glVertex3f(x0, 0.0f, z1);
+    glTexCoord2f(1, vt); glVertex3f(x0, b.h, z1);
+    glTexCoord2f(0, vt); glVertex3f(x0, b.h, z0);
+    glNormal3f(0, 0, 1);
+    glTexCoord2f(0, 0);  glVertex3f(x0, 0.0f, z1);
+    glTexCoord2f(1, 0);  glVertex3f(x1, 0.0f, z1);
+    glTexCoord2f(1, vt); glVertex3f(x1, b.h, z1);
+    glTexCoord2f(0, vt); glVertex3f(x0, b.h, z1);
+    glNormal3f(0, 0, -1);
+    glTexCoord2f(0, 0);  glVertex3f(x0, 0.0f, z0);
+    glTexCoord2f(1, 0);  glVertex3f(x1, 0.0f, z0);
+    glTexCoord2f(1, vt); glVertex3f(x1, b.h, z0);
+    glTexCoord2f(0, vt); glVertex3f(x0, b.h, z0);
+    glEnd();
+}
+
 // Solid parts of the buildings (lit by the scene lights)
 static void drawBuildings() {
+    // walls (textured concrete)
+    bindTexture2D(TEX_BUILDING);
     for (int i = 0; i < g_buildingCount; i++) {
         const Building& b = g_buildings[i];
         if (tooFar(b.z)) continue;
+        glColor3f(b.r * 1.25f, b.g * 1.25f, b.b * 1.25f);   // texture averages ~0.8
+        drawBuildingBody(b);
+    }
+    unbindTexture2D();
 
-        glColor3f(b.r, b.g, b.b);
-        drawBox(b.x, b.h * 0.5f, b.z, b.w, b.h, b.d);
+    // everything else (untextured)
+    for (int i = 0; i < g_buildingCount; i++) {
+        const Building& b = g_buildings[i];
+        if (tooFar(b.z)) continue;
 
         // dark shop level
         glColor3f(0.08f, 0.08f, 0.10f);
@@ -369,39 +427,47 @@ static void drawSceneGlow() {
 //  Ground, street, sidewalks, markings
 // -----------------------------------------------------------------------------
 static void drawGround() {
-    glColor3f(0.10f, 0.10f, 0.13f);
-    drawQuadXZ(-cfg::GROUND_HALF, -cfg::GROUND_HALF,
-        cfg::GROUND_HALF, cfg::GROUND_HALF, 0.0f);
+    bindTexture2D(TEX_GROUND);
+    glColor3f(0.14f, 0.14f, 0.18f);
+    drawTexQuadXZ(-cfg::GROUND_HALF, -cfg::GROUND_HALF,
+        cfg::GROUND_HALF, cfg::GROUND_HALF, 0.0f, 8.0f);
+    unbindTexture2D();
 }
 
 static void drawStreet() {
-    glColor3f(0.05f, 0.05f, 0.06f);
-    drawQuadXZ(-cfg::ROAD_HALF_W, -cfg::STREET_HALF,
-        cfg::ROAD_HALF_W, cfg::STREET_HALF, 0.02f);
+    bindTexture2D(TEX_ASPHALT);
+    glColor3f(0.08f, 0.08f, 0.09f);
+    drawTexQuadXZ(-cfg::ROAD_HALF_W, -cfg::STREET_HALF,
+        cfg::ROAD_HALF_W, cfg::STREET_HALF, 0.02f, 4.0f);
+    unbindTexture2D();
 }
 
 static void drawSidewalks() {
     const float H = cfg::STREET_HALF, top = cfg::SIDEWALK_H;
-    const float z0 = fmaxf(-H, floorf((cam.z - 70.0f) / 2.0f) * 2.0f);
-    const float z1 = fminf(H, cam.z + 70.0f);
 
     for (int s = -1; s <= 1; s += 2) {
         float xi = s * cfg::ROAD_HALF_W;
         float xo = s * (cfg::ROAD_HALF_W + cfg::SIDEWALK_W);
+        float lo = fminf(xi, xo), hi = fmaxf(xi, xo);
 
-        glColor3f(0.30f, 0.30f, 0.33f);
-        drawBox((xi + xo) * 0.5f, top * 0.5f, 0.0f, cfg::SIDEWALK_W, top, H * 2.0f);
+        // curb face (vertical, facing the street)
+        glColor3f(0.42f, 0.42f, 0.45f);
+        glNormal3f((float)-s, 0.0f, 0.0f);
+        glBegin(GL_QUADS);
+        glVertex3f(xi, 0.02f, -H); glVertex3f(xi, 0.02f, H);
+        glVertex3f(xi, top, H);  glVertex3f(xi, top, -H);
+        glEnd();
+
+        // paving (textured: slabs and joints are in the texture, 2 units per tile)
+        bindTexture2D(TEX_SIDEWALK);
+        glColor3f(0.38f, 0.38f, 0.42f);
+        drawTexQuadXZ(lo, -H, hi, H, top, 2.0f);
+        unbindTexture2D();
 
         // lighter strip along the curb
         glColor3f(0.50f, 0.50f, 0.52f);
         float cx = xi + s * 0.18f;
         drawQuadXZ(fminf(xi, cx), -H, fmaxf(xi, cx), H, top + 0.003f);
-
-        // paving joints
-        glColor3f(0.20f, 0.20f, 0.22f);
-        float lo = fminf(xi, xo), hi = fmaxf(xi, xo);
-        for (float z = z0; z < z1; z += 2.0f)
-            drawQuadXZ(lo, z, hi, z + 0.04f, top + 0.003f);
     }
 }
 
@@ -542,6 +608,7 @@ static void keyboardDown(unsigned char key, int, int) {
     unsigned char k = (unsigned char)tolower(key);
     g_keys[k] = true;
 
+    if (k == 'h') toggleHUD();   // Omnia - show / hide the HUD
     handleKey(k);             // Aya - gets every key press
 }
 
