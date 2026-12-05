@@ -4,3 +4,4 @@
 void setupLighting() {}
 void updateLighting(float dt) {}
 void applyLights() {}
+void drawLightGlow() {}

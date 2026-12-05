@@ -3,6 +3,7 @@
 void setupLighting();
 void updateLighting(float dt);
 void applyLights();          // called every frame right after gluLookAt
+void drawLightGlow();        // additive glow of the street lamps (after cars are drawn)
 // Omar - Textures
 void loadTextures();
 // Dina - Cars
@@ -20,3 +21,12 @@ bool isNight();
 void drawProps();
 // Omnia
 void drawHUD();
+
+// ---- Shared street-lamp layout --------------------------------------------
+// Haneen draws the lamp posts, Amin lights them. Lamps stand on both sides:
+// bulb at (+/-LAMP_BULB_X, LAMP_BULB_Y, LAMP_Z0 + i * LAMP_STEP), i = 0..LAMP_ROWS-1
+constexpr int   LAMP_ROWS = 10;
+constexpr float LAMP_Z0 = -90.0f;
+constexpr float LAMP_STEP = 20.0f;
+constexpr float LAMP_BULB_X = 3.2f;
+constexpr float LAMP_BULB_Y = 5.83f;
