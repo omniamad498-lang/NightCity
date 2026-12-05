@@ -20,8 +20,8 @@ static const float OBJ_R = 190.0f;   // stars / moon / sun / clouds distance
 static const int   NUM_STARS = 450;
 static const int   NUM_CLOUDS = 7;
 
-// Moon / sun base direction (same direction Amin uses for the light)
-static const float BASE_DIR[3] = { -0.4f, 0.55f, -0.73f };
+// Moon / sun base direction 
+static const float BASE_DIR[3] = { 0.75f, 0.35f, -1.0f };
 
 // Horizon colors = fog colors
 static const float NIGHT_HORIZON[3] = { 0.02f, 0.03f, 0.08f };
@@ -178,7 +178,7 @@ void updateSky(float dt)
     }
 
     // very small drift (~3 degrees) so the real light stays aligned
-    bodyAz = baseAz + 0.05f * sinf(skyTime * 0.10f);
+    bodyAz = baseAz + 0.02f * sinf(skyTime * 0.10f);
     bodyEl = baseEl + 0.025f * sinf(skyTime * 0.07f);
 }
 
