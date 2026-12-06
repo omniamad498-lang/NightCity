@@ -23,11 +23,12 @@ bool isNight();
 void drawProps();
 // Omnia
 void drawHUD();
-void toggleHUD();            // 'h' key (called from NightCity.cpp)
+void toggleHUD();            // 'h' key
 
-// ---- Shared street-lamp layout --------------------------------------------
+// ---- Shared street-lamp layout 
+// -----------------------------------
 // Haneen draws the lamp posts, Amin lights them. Lamps stand on both sides:
-// bulb at (+/-LAMP_BULB_X, LAMP_BULB_Y, LAMP_Z0 + i * LAMP_STEP), i = 0..LAMP_ROWS-1
+
 constexpr int   LAMP_ROWS = 10;
 constexpr float LAMP_Z0 = -90.0f;
 constexpr float LAMP_STEP = 20.0f;

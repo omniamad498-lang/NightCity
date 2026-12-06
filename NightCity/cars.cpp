@@ -1,12 +1,6 @@
-// =============================================================================
+
 //  cars.cpp  -  Traffic: varied vehicles on a closed loop road   (Dina)
-//
-//  * 9 vehicle types: sedan, hatchback, SUV, sports car, taxi, police car,
-//    pickup, van, box truck.
-//  * Cars drive down one lane, make a U-turn at the end of the street and
-//    come back in the other lane, so they never leave the city.
-//  * Cars keep a safe distance from the car in front and show brake lights.
-// =============================================================================
+
 #include <GL/freeglut.h>
 #include <GL/glu.h>
 #include <cmath>
@@ -18,8 +12,7 @@ namespace {
     constexpr float RAD2DEG = 57.2957795f;
 
     // ---- road loop ---------------------------------------------------------------
-    // Lane x = +2 drives toward -z, lane x = -2 drives toward +z.
-    // U-turns are half circles of radius 2 centred at z = +/-ZT.
+
     constexpr float LANE_X = 2.0f;
     constexpr float ZT = 88.0f;
     constexpr float R_TURN = 2.0f;
@@ -76,7 +69,7 @@ namespace {
     }
     float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
 
-    // ---- path ---------------------------------------------------------------------
+    //  path 
     void pose(float s, float& x, float& z, float& a) {
         s = fmodf(s, L_RING);
         if (s < 0.0f) s += L_RING;
@@ -101,7 +94,7 @@ namespace {
             (s > 2.0f * L_STRAIGHT + L_ARC - 9.0f);
     }
 
-    // ---- primitives ---------------------------------------------------------------
+    //  primitives 
     void box(float x, float y, float z, float sx, float sy, float sz) {
         glPushMatrix();
         glTranslatef(x, y, z);
@@ -145,7 +138,7 @@ namespace {
         glRotatef(c.ang * RAD2DEG, 0, 1, 0);
     }
 
-    // ---- wheel (axle along local z) ------------------------------------------------
+    //  wheel 
     void drawWheel(float R, float W, float spin) {
         glPushMatrix();
         glRotatef(spin, 0, 0, 1);
@@ -181,7 +174,7 @@ namespace {
         glPopMatrix();
     }
 
-    // ---- vehicle bodies -------------------------------------------------------------
+    // vehicle bodies 
     void glassCabin(const Spec& S, const Car& c, float top) {
         const float gw = S.w - 0.22f;
         glColor3f(0.04f, 0.07f, 0.10f);                        // glass
@@ -287,9 +280,8 @@ namespace {
 
 } // namespace
 
-// =============================================================================
 //  initCars
-// =============================================================================
+
 void initCars() {
     static const float palette[7][3] = {
         { 0.55f, 0.05f, 0.07f },{ 0.06f, 0.12f, 0.40f },{ 0.08f, 0.08f, 0.09f },
@@ -335,9 +327,9 @@ void initCars() {
     }
 }
 
-// =============================================================================
-//  updateCars  -  keep a safe gap to the car in front, slow down in U-turns
-// =============================================================================
+
+//  updateCars  
+
 void updateCars(float dt) {
     dt = clampf(dt, 0.0f, 0.1f);
 
@@ -379,9 +371,9 @@ void updateCars(float dt) {
     }
 }
 
-// =============================================================================
+
 //  drawCars
-// =============================================================================
+
 void drawCars() {
     if (!g_q) initCars();
 
@@ -399,7 +391,7 @@ void drawCars() {
     const bool night = isNight();
     const int  ms = glutGet(GLUT_ELAPSED_TIME);
 
-    // ---- shadows ---------------------------------------------------------------
+    //  shadows 
     glPushAttrib(GL_ENABLE_BIT | GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_CURRENT_BIT);
     glDisable(GL_LIGHTING);
     glEnable(GL_BLEND);
@@ -420,7 +412,7 @@ void drawCars() {
     }
     glPopAttrib();
 
-    // ---- solid vehicles --------------------------------------------------------
+    //  solid vehicles 
     const GLfloat spec[4] = { 0.5f, 0.5f, 0.5f, 1.0f };
     glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, spec);
     glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS, 60.0f);
@@ -432,7 +424,7 @@ void drawCars() {
         glPopMatrix();
     }
 
-    // ---- self-lit parts: lamps, taxi sign, police light bar --------------------
+    // self-lit parts: lamps, taxi sign, police light bar 
     glDisable(GL_LIGHTING);
     const bool policeA = ((ms / 250) % 2) == 0;
     for (int i = 0; i < NUM_CARS; i++) {
@@ -469,7 +461,7 @@ void drawCars() {
         glPopMatrix();
     }
 
-    // ---- additive glow: beams on the road + halos -------------------------------
+    // additive glow: beams on the road + halos 
     if (night) {
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE);

@@ -1,13 +1,6 @@
-// =============================================================================
+
 //  textures.cpp  -  Procedural textures (no image files needed)      (Omar)
-//
-//  loadTextures() generates 4 seamless 256x256 textures with value noise and
-//  uploads them with mipmaps. getTexture(id) returns the OpenGL texture name.
-//  The textures are grey-ish detail maps: they are multiplied by the current
-//  colour (GL_MODULATE), so the scene keeps its colour palette.
-//
-//  This file never leaves GL_TEXTURE_2D enabled or a texture bound.
-// =============================================================================
+
 #include <GL/freeglut.h>
 #include <GL/glu.h>
 #include <cmath>
@@ -25,7 +18,7 @@ namespace {
     GLuint g_tex[TEX_COUNT] = { 0 };
     bool   g_loaded = false;
 
-    // ---- noise ------------------------------------------------------------------
+    // noise
     unsigned hash32(unsigned x) {
         x ^= x >> 16; x *= 0x7feb352dU;
         x ^= x >> 15; x *= 0x846ca68bU;
@@ -73,11 +66,7 @@ namespace {
 
     float clamp01(float x) { return x < 0.0f ? 0.0f : (x > 1.0f ? 1.0f : x); }
 
-    // ---- generators: (u, v) -> rgb ------------------------------------------------
-
-    // Concrete facade. One tile = one building face wide (6 units) and two floors
-    // high (4.4 units). Horizontal grooves between the floors (v = 0, 0.5) and
-    // vertical panel lines every quarter (u = k/4) line up with the windows.
+    
     void genBuilding(float u, float v, float* c) {
         float n = fbm(u, v, 8, 4, 11);
         float grain = pixelNoise(u, v, 12);
@@ -137,7 +126,7 @@ namespace {
         c[0] = g; c[1] = g * 0.97f; c[2] = g * 0.95f;
     }
 
-    // ---- upload -------------------------------------------------------------------
+    // upload 
     void buildTexture(int id, void (*gen)(float, float, float*)) {
         std::vector<unsigned char> px((size_t)TEX_SIZE * TEX_SIZE * 3);
         for (int y = 0; y < TEX_SIZE; y++)
@@ -169,11 +158,9 @@ namespace {
             GL_RGB, GL_UNSIGNED_BYTE, px.data());
     }
 
-} // namespace
+} 
 
-// =============================================================================
-//  Public API (declared in modules.h)
-// =============================================================================
+
 void loadTextures()
 {
     if (g_loaded) return;

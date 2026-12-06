@@ -1,20 +1,11 @@
-// =============================================================================
-//  polish.cpp  -  2D heads-up display (HUD)                         (Omnia)
+//  polish.cpp   heads up display (HUD)                         (Omnia)
+
 //
-//  drawHUD() is called last in NightCity.cpp's display(). It draws:
-//    - title, FPS and day / night mode   (top left)
-//    - compass heading and position      (top right)
-//    - controls help                     (bottom left)
-//  Press H to hide / show it (toggleHUD() is called from NightCity.cpp).
-//
-//  Everything it changes (projection, lighting, depth, fog, blending...)
-//  is restored before it returns.
-//
-//  Course algorithms used here (all plot pixels with GL_POINTS):
-//    - Bresenham line     (Ch. 2): the borders of the HUD panels
-//    - Midpoint circle    (Ch. 3): the compass ring and its hub
-//    - Simple DDA line    (Ch. 2): the compass needle and the tick marks
-// =============================================================================
+//  algorithms used here :
+//    - Bresenham line    
+//    - Midpoint circle    
+//    - Simple DDA line    
+
 #include <GL/freeglut.h>
 #include <cmath>
 #include <cstdio>
@@ -37,27 +28,72 @@ namespace {
         glutBitmapString(font, (const unsigned char*)s);
     }
 
-    // ---- pixel algorithms ---------------------------------------------------------
+    // pixel algorithms 
     // A pixel (x, y) is plotted as a point at its centre (x + 0.5, y + 0.5).
     inline void plot(int x, int y) { glVertex2f(x + 0.5f, y + 0.5f); }
 
-    // Bresenham line (integer arithmetic only, works in all octants)
+    // Bresenham line 
+
     void bresenhamLine(int x0, int y0, int x1, int y1) {
-        int dx = std::abs(x1 - x0), sx = (x0 < x1) ? 1 : -1;
-        int dy = -std::abs(y1 - y0), sy = (y0 < y1) ? 1 : -1;
-        int err = dx + dy;                         // decision variable
+
+        int dx = abs(x1 - x0);
+        int dy = abs(y1 - y0);
+
+        int sx = (x0 < x1) ? 1 : -1;
+        int sy = (y0 < y1) ? 1 : -1;
+
+        int x = x0;
+        int y = y0;
+
         glBegin(GL_POINTS);
-        for (;;) {
-            plot(x0, y0);
-            if (x0 == x1 && y0 == y1) break;
-            int e2 = 2 * err;
-            if (e2 >= dy) { err += dy; x0 += sx; } // step in x
-            if (e2 <= dx) { err += dx; y0 += sy; } // step in y
+
+        // Case 1: |slope| <= 1
+        if (dx >= dy) {
+
+            int p = 2 * dy - dx;
+
+            for (int i = 0; i <= dx; i++) {
+
+                plot(x, y);
+
+                if (p >= 0) {
+                    y += sy;
+                    p += 2 * dy - 2 * dx;
+                }
+                else {
+                    p += 2 * dy;
+                }
+
+                x += sx;
+            }
         }
+
+        // Case 2: |slope| > 1
+        else {
+
+            int p = 2 * dx - dy;
+
+            for (int i = 0; i <= dy; i++) {
+
+                plot(x, y);
+
+                if (p >= 0) {
+                    x += sx;
+                    p += 2 * dx - 2 * dy;
+                }
+                else {
+                    p += 2 * dx;
+                }
+
+                y += sy;
+            }
+        }
+
         glEnd();
     }
 
-    // Simple DDA line: one increment per step along the longer axis
+
+    // Simple DDA line
     void ddaLine(float x0, float y0, float x1, float y1) {
         float dx = x1 - x0, dy = y1 - y0;
         int steps = (int)(fmaxf(fabsf(dx), fabsf(dy)) + 0.5f);
@@ -72,7 +108,7 @@ namespace {
         glEnd();
     }
 
-    // Midpoint (Bresenham) circle: one octant is computed, the other 7 by symmetry
+    // Midpoint (Bresenham) circle:
     void midpointCircle(int cx, int cy, int r) {
         int x = 0, y = r, d = 1 - r;
         glBegin(GL_POINTS);
@@ -156,7 +192,7 @@ namespace {
         return names[i];
     }
 
-} // namespace
+} 
 
 void toggleHUD() { g_visible = !g_visible; }
 
@@ -202,7 +238,7 @@ void drawHUD()
     const bool night = isNight();
 
     if (g_visible) {
-        // ---- top left: title, FPS, mode --------------------------------------
+        // top left: title, FPS, mode
         const float px = 12.0f, pw = 210.0f, ph = 84.0f, py = H - 12.0f - ph;
         panel(px, py, pw, ph);
 
@@ -217,7 +253,7 @@ void drawHUD()
         std::snprintf(buf, sizeof(buf), "Mode: %s", night ? "NIGHT" : "DAY");
         text(px + 12.0f, py + ph - 68.0f, FONT_SMALL, buf);
 
-        // ---- top right: compass (midpoint circle + DDA needle) and position ---
+        //  top right: compass (midpoint circle + DDA needle) and position 
         const float cw = 206.0f, ch = 92.0f, cx = W - 12.0f - cw, cy = H - 12.0f - ch;
         panel(cx, cy, cw, ch);
         drawCompass((int)(cx + 50.0f), (int)(cy + ch * 0.5f), 26, headingF);
@@ -232,7 +268,7 @@ void drawHUD()
         std::snprintf(buf, sizeof(buf), "Z %.1f", camZ + 0.0f);
         text(cx + 100.0f, cy + 14.0f, FONT_SMALL, buf);
 
-        // ---- bottom left: controls -------------------------------------------
+        //  bottom left: controls 
         static const char* keys[8] = { "W A S D", "Shift", "R / F", "Arrows",
                                        "N", "T", "H", "ESC" };
         static const char* acts[8] = { "Move", "Sprint", "Up / Down", "Look around",
@@ -254,8 +290,8 @@ void drawHUD()
         text(14.0f, 14.0f, FONT_SMALL, "H: show HUD");
     }
 
-    // ---- restore -----------------------------------------------------------------
-    glPopMatrix();                              // modelview
+    // restore 
+    glPopMatrix();                              
     glMatrixMode(GL_PROJECTION);
     glPopMatrix();
     glMatrixMode(GL_MODELVIEW);

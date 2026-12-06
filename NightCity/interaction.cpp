@@ -1,9 +1,8 @@
+
+// interaction.cpp - Aya
 #include <GL/freeglut.h>
 #include "modules.h"
 
-// interaction.cpp - Aya
-// handleKey(unsigned char) and isNight() are declared in modules.h.
-// Reserved keys (do not use): w a s d r f, ESC, arrows.
 
 
 static bool g_night = true;    // manual state

@@ -1,6 +1,6 @@
-// =============================================================================
-//  NightCity.cpp  -  Main scene, camera, input and main loop   (Owner: Omnia)
-// =============================================================================
+
+//  NightCity.cpp  -  Main scene, camera, input and main loop   (Omnia)
+
 #include <GL/freeglut.h>
 #include <GL/glu.h>
 #include <cmath>
@@ -12,9 +12,9 @@
 #define GL_MULTISAMPLE 0x809D
 #endif
 
-// -----------------------------------------------------------------------------
+
 //  Configuration
-// -----------------------------------------------------------------------------
+
 namespace cfg {
     constexpr int   WINDOW_W = 1000;
     constexpr int   WINDOW_H = 650;
@@ -23,7 +23,7 @@ namespace cfg {
     constexpr float FAR_PLANE = 250.0f;
     constexpr float PI = 3.14159265f;
 
-    // World layout (shared with Props.cpp / cars.cpp - keep in sync)
+    // World layout (shared with Props.cpp / cars.cpp )
     constexpr float STREET_HALF = 100.0f;  // street runs z = -100 .. +100
     constexpr float GROUND_HALF = 180.0f;
     constexpr float ROAD_HALF_W = 4.0f;    // road: x = -4 .. +4
@@ -33,13 +33,13 @@ namespace cfg {
     constexpr float CROSSWALK_Z1 = -40.0f;
 
     // Camera
-    constexpr float CAM_X_LIMIT = 6.5f;    // stay on the street / sidewalk
-    constexpr float MOVE_SPEED = 8.0f;    // units / second
+    constexpr float CAM_X_LIMIT = 6.5f;    
+    constexpr float MOVE_SPEED = 8.0f;    
     constexpr float SPRINT_MULT = 2.0f;
-    constexpr float TURN_SPEED = 1.8f;    // radians / second
-    constexpr float PITCH_LIMIT = 1.2f;    // radians
-    constexpr float MAX_DT = 0.1f;    // clamp to avoid huge jumps
-    constexpr float DRAW_DISTANCE = 140.0f;  // skip buildings farther than this
+    constexpr float TURN_SPEED = 1.8f;    
+    constexpr float PITCH_LIMIT = 1.2f;    
+    constexpr float MAX_DT = 0.1f;   
+    constexpr float DRAW_DISTANCE = 140.0f;  
 
     // Buildings
     constexpr int   BUILDING_ROWS = 19;
@@ -50,34 +50,35 @@ namespace cfg {
     constexpr float BUILDING_D = 6.0f;
 }
 
-// -----------------------------------------------------------------------------
+
 //  Camera
-// -----------------------------------------------------------------------------
+
 struct Camera {
     float x = 0.0f, y = 3.0f, z = 12.0f;
     float yaw = 0.0f;       // radians, 0 = looking toward -Z
     float pitch = -0.15f;   // radians
 } cam;
 
-// Camera right / up vectors in world space (used for glow billboards)
+// Camera right & up vectors 
 static float g_right[3] = { 1, 0, 0 };
 static float g_up[3] = { 0, 1, 0 };
 
-// -----------------------------------------------------------------------------
-//  Input state (polled every frame for smooth movement)
-// -----------------------------------------------------------------------------
+//  Input state from keyboard
+
 static bool g_keys[256] = { false };
 static bool g_special[256] = { false };
 static bool g_shift = false;
 static int  g_lastTime = 0;
 
+
+
+
+//  Small utilities
+
 static inline float clampf(float v, float lo, float hi) {
     return v < lo ? lo : (v > hi ? hi : v);
 }
 
-// -----------------------------------------------------------------------------
-//  Small utilities
-// -----------------------------------------------------------------------------
 static unsigned hash32(unsigned x) {
     x ^= x >> 16; x *= 0x7feb352dU;
     x ^= x >> 15; x *= 0x846ca68bU;
@@ -86,34 +87,35 @@ static unsigned hash32(unsigned x) {
 }
 static float rand01(unsigned s) { return (hash32(s) & 0xFFFFu) / 65535.0f; }
 
-static void drawBox(float x, float y, float z, float sx, float sy, float sz) {
-    glPushMatrix();
-    glTranslatef(x, y, z);
-    glScalef(sx, sy, sz);
-    glutSolidCube(1.0);
-    glPopMatrix();
+static void drawBox(float x, float y, float z, float sx, float sy, float sz) { // مكان المكعب و حجمه 
+    glPushMatrix(); // حفظ وضع الرسم
+    glTranslatef(x, y, z);// نقل للمكان المطلوب
+    glScalef(sx, sy, sz);//تغيير الحجم علي المحاور
+    glutSolidCube(1.0);// رسم مكعب طول ضلعه 1
+    glPopMatrix();// رجع مصفوفه التحويلات للحاله القديمه
 }
-
+// draw the road lines & signed of the side walk & the white and yellow lines & the part of the side walk
 static void drawQuadXZ(float x0, float z0, float x1, float z1, float y) {
-    glNormal3f(0.0f, 1.0f, 0.0f);
-    glBegin(GL_QUADS);
+    glNormal3f(0.0f, 1.0f, 0.0f); // 
+    glBegin(GL_QUADS); //start of drawing
     glVertex3f(x0, y, z0);
-    glVertex3f(x0, y, z1);
+    glVertex3f(x0, y, z1); // كل استدعاء يرسم نقطه
     glVertex3f(x1, y, z1);
     glVertex3f(x1, y, z0);
-    glEnd();
+    glEnd(); // ending of drawing
 }
+//-----------------------------------------
 
-static void bindTexture2D(int id) {
+static void bindTexture2D(int id) { //turn on the textures and link the required textures
     glEnable(GL_TEXTURE_2D);
     glBindTexture(GL_TEXTURE_2D, getTexture(id));
 }
-static void unbindTexture2D() {
+static void unbindTexture2D() {  //turn off the textures 
     glBindTexture(GL_TEXTURE_2D, 0);
     glDisable(GL_TEXTURE_2D);
 }
 
-// Horizontal quad with world-scaled texture coordinates (one repeat per `tile` units)
+
 static void drawTexQuadXZ(float x0, float z0, float x1, float z1, float y, float tile) {
     glNormal3f(0.0f, 1.0f, 0.0f);
     glBegin(GL_QUADS);
@@ -123,18 +125,23 @@ static void drawTexQuadXZ(float x0, float z0, float x1, float z1, float y, float
     glTexCoord2f(x1 / tile, z0 / tile); glVertex3f(x1, y, z0);
     glEnd();
 }
+//--------------------------------------
 
-// Soft round glow that always faces the camera (use with additive blending)
+// Soft round glow that always faces the camera 
 static void drawHalo(float x, float y, float z, float R,
     float r, float g, float b, float a) {
     glBegin(GL_TRIANGLE_FAN);
     glColor4f(r, g, b, a);
     glVertex3f(x, y, z);
     glColor4f(r, g, b, 0.0f);
+
+    //polar direct method
     for (int i = 0; i <= 18; i++) {
         float t = i * (2.0f * cfg::PI / 18.0f);
         float c = cosf(t) * R, s = sinf(t) * R;
-        glVertex3f(x + g_right[0] * c + g_up[0] * s,
+        // 2d --> 3d
+        glVertex3f(
+            x + g_right[0] * c + g_up[0] * s,
             y + g_right[1] * c + g_up[1] * s,
             z + g_right[2] * c + g_up[2] * s);
     }
@@ -148,9 +155,9 @@ static void captureCameraBasis() {
     g_up[0] = m[1]; g_up[1] = m[5]; g_up[2] = m[9];
 }
 
-// -----------------------------------------------------------------------------
-//  Buildings (generated once, deterministic)
-// -----------------------------------------------------------------------------
+// --------------------------------------------------
+//  Buildings 
+// ------------------------------------------------
 struct Building {
     float x, z, w, h, d;
     float r, g, b;
@@ -194,9 +201,12 @@ static void initScene() {
                 : 10.0f + ((i + 1) % 3) * 5.0f;
             b.h = base + rand01(b.seed + 1) * 6.0f;
 
+            // We select a color  then multiply it by *k* to slightly adjust the color's brightness.
             const float* p = palette[hash32(b.seed + 2) % 4];
             float k = 0.85f + rand01(b.seed + 3) * 0.25f;
-            b.r = p[0] * k; b.g = p[1] * k; b.b = p[2] * k;
+            b.r = p[0] * k;
+            b.g = p[1] * k;
+            b.b = p[2] * k;
 
             b.hasSign = (b.h >= 11.0f) && (rand01(b.seed + 4) < 0.55f);
             b.signColor = (int)(hash32(b.seed + 5) % 4);
@@ -214,7 +224,7 @@ static inline float streetFaceX(const Building& b) { return b.x + streetNormalX(
 static bool tooFar(float z) { return fabsf(z - cam.z) > cfg::DRAW_DISTANCE; }
 
 // Four wall faces of a building with texture coordinates.
-// u = 0..1 across a face (one tile = one face), v = height / 4.4 (two floors).
+
 static void drawBuildingBody(const Building& b) {
     const float x0 = b.x - b.w * 0.5f, x1 = b.x + b.w * 0.5f;
     const float z0 = b.z - b.d * 0.5f, z1 = b.z + b.d * 0.5f;
@@ -346,7 +356,7 @@ static void drawBuildingLights() {
 
         for (int f = 0; f < 3; f++) drawWindowFace(b, f, night);
 
-        // shop front on the street side
+        
         {
             unsigned h = hash32(b.seed + 40u);
             if (night) {
@@ -367,7 +377,7 @@ static void drawBuildingLights() {
             glEnd();
         }
 
-        if (night && b.hasSign) {            // neon bars on the sign board
+        if (night && b.hasSign) {            
             const float* c = NEON[b.signColor];
             glColor3f(c[0], c[1], c[2]);
             float sx = streetFaceX(b) + nx * 0.15f;
@@ -394,7 +404,7 @@ static void drawBuildingLights() {
     glPopAttrib();
 }
 
-// Additive glow (neon halos, beacons) - drawn last so it is never overdrawn
+// Additive glow (neon halos, beacons) 
 static void drawSceneGlow() {
     if (!isNight()) return;
     const int  ms = glutGet(GLUT_ELAPSED_TIME);
@@ -484,6 +494,8 @@ static void drawRoadMarkings() {
 
     const float cz[2] = { cfg::CROSSWALK_Z0, cfg::CROSSWALK_Z1 };
     glColor3f(0.85f, 0.85f, 0.85f);                   // zebra crossings
+
+    // بترسم خطي عبور مشاة وكل خط مكون من 8 شرائط بيضاء
     for (int c = 0; c < 2; c++)
         for (int k = 0; k < 8; k++) {
             float x = -3.5f + k;
@@ -506,7 +518,7 @@ static void applyAtmosphere() {
 }
 
 // -----------------------------------------------------------------------------
-//  Update (called every frame from idle)
+//  Update 
 // -----------------------------------------------------------------------------
 static void updateCamera(float dt) {
     if (g_special[GLUT_KEY_LEFT])  cam.yaw -= cfg::TURN_SPEED * dt;
@@ -598,9 +610,9 @@ static void reshape(int w, int h) {
     glMatrixMode(GL_MODELVIEW);
 }
 
-// -----------------------------------------------------------------------------
-//  Input callbacks
-// -----------------------------------------------------------------------------
+// ---------------------------------------
+//  keyboard
+
 static void keyboardDown(unsigned char key, int, int) {
     if (key == 27) exit(0);   // ESC
 
@@ -608,8 +620,8 @@ static void keyboardDown(unsigned char key, int, int) {
     unsigned char k = (unsigned char)tolower(key);
     g_keys[k] = true;
 
-    if (k == 'h') toggleHUD();   // Omnia - show / hide the HUD
-    handleKey(k);             // Aya - gets every key press
+    if (k == 'h') toggleHUD();   //  show / hide the HUD
+    handleKey(k);             // aya - gets every key press
 }
 
 static void keyboardUp(unsigned char key, int, int) {
@@ -620,9 +632,9 @@ static void keyboardUp(unsigned char key, int, int) {
 static void specialDown(int key, int, int) { if (key < 256) g_special[key] = true; }
 static void specialUp(int key, int, int) { if (key < 256) g_special[key] = false; }
 
-// -----------------------------------------------------------------------------
+//---------------------------------
 //  Initialization
-// -----------------------------------------------------------------------------
+
 static void initGL() {
     glEnable(GL_DEPTH_TEST);
     glEnable(GL_MULTISAMPLE);
@@ -647,7 +659,8 @@ static void initModules() {
     initCars();         // Dina
     initSky();          // Rawda
 }
-
+//-------------------
+//main
 int main(int argc, char** argv) {
     glutInit(&argc, argv);
     glutSetOption(GLUT_MULTISAMPLE, 4);

@@ -4,9 +4,9 @@
 #include <cstdlib>
 #include "modules.h"
 
-// ------------------------------------------------------------------
+
 //  Constants
-// ------------------------------------------------------------------
+
 static const float PI = 3.14159265f;
 static const float DOME_R = 200.0f;   // sky dome radius (< far plane 250)
 static const float OBJ_R = 190.0f;   // stars / moon / sun / clouds distance
@@ -22,9 +22,9 @@ static const float DAY_HORIZON[3] = { 0.62f, 0.72f, 0.85f };
 static const float NIGHT_TOP[3] = { 0.01f, 0.04f, 0.16f };
 static const float DAY_TOP[3] = { 0.25f, 0.50f, 0.90f };
 
-// ------------------------------------------------------------------
+
 //  State
-// ------------------------------------------------------------------
+
 struct Star { float x, y, z; float phase, speed, size; };
 struct Cloud { float az, el, size, speed; };
 
@@ -37,9 +37,9 @@ static float baseEl = 0.0f;
 static float bodyAz = 0.0f;   // moon/sun current angles (radians)
 static float bodyEl = 0.0f;
 
-// ------------------------------------------------------------------
+
 //  Helpers
-// ------------------------------------------------------------------
+
 static float frand() { return rand() / (float)RAND_MAX; }
 
 static void dirFromAzEl(float az, float el, float& x, float& y, float& z)
@@ -50,7 +50,7 @@ static void dirFromAzEl(float az, float el, float& x, float& y, float& z)
 }
 
 // Flat soft disc facing the center of the dome (billboard).
-// Center color alpha = aC, rim alpha = aE (use aC = aE = 1 for a hard disc).
+
 static void discAt(float dx, float dy, float dz, float dist, float radius,
     float r, float g, float b, float aC, float aE)
 {
@@ -119,7 +119,7 @@ static void drawDome(bool night)
     }
 }
 
-// ------------------------------------------------------------------
+
 void initSky()
 {
     // stars: random points on the upper hemisphere
@@ -157,7 +157,7 @@ void initSky()
     skyTime = 0.0f;
 }
 
-// ------------------------------------------------------------------
+
 void updateSky(float dt)
 {
     skyTime += dt;
@@ -175,7 +175,7 @@ void updateSky(float dt)
     bodyEl = baseEl + 0.025f * sinf(skyTime * 0.07f);
 }
 
-// ------------------------------------------------------------------
+
 void drawSky()
 {
     const bool night = isNight();
@@ -205,7 +205,7 @@ void drawSky()
     dirFromAzEl(bodyAz, bodyEl, bx, by, bz);
 
     if (night) {
-        // ---- stars (additive) ----
+        //  stars (additive) 
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE);
         glEnable(GL_POINT_SMOOTH);
@@ -220,20 +220,20 @@ void drawSky()
             glEnd();
         }
 
-        // ---- moon: halo + white disc ----
+        //  moon: halo + white disc 
         discAt(bx, by, bz, OBJ_R, 42.0f, 0.70f, 0.80f, 1.00f, 0.30f, 0.0f);
         discAt(bx, by, bz, OBJ_R, 20.0f, 0.80f, 0.88f, 1.00f, 0.30f, 0.0f);
         discAt(bx, by, bz, OBJ_R, 11.0f, 0.96f, 0.96f, 0.90f, 1.0f, 1.0f);
     }
     else {
-        // ---- sun: halo + disc (additive) ----
+        // sun: halo + disc (additive) 
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE);
         discAt(bx, by, bz, OBJ_R, 75.0f, 1.00f, 0.85f, 0.50f, 0.45f, 0.0f);
         discAt(bx, by, bz, OBJ_R, 32.0f, 1.00f, 0.92f, 0.60f, 0.50f, 0.0f);
         discAt(bx, by, bz, OBJ_R, 14.0f, 1.00f, 0.98f, 0.80f, 1.0f, 1.0f);
 
-        // ---- clouds (normal alpha blending) ----
+        // clouds (normal alpha blending) 
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         const float offA[4] = { -0.9f, -0.3f, 0.3f, 0.9f };
         const float offE[4] = { 0.00f, 0.03f, 0.02f, -0.01f };
@@ -252,5 +252,5 @@ void drawSky()
     }
 
     glPopMatrix();
-    glPopAttrib();    // restores LIGHTING, DEPTH_TEST, DepthMask, BLEND...
+    glPopAttrib();    
 }

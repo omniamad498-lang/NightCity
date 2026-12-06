@@ -1,6 +1,6 @@
-// =============================================================================
+
 //  lighting.cpp  -  Scene lighting: sun / moon light + street-lamp glow  (Amin)
-// =============================================================================
+
 #include <GL/freeglut.h>
 #include <cmath>
 #include "modules.h"
@@ -105,7 +105,7 @@ void drawLightGlow()
             }
             glEnd();
 
-            // halo around the bulb (always faces the camera)
+            // halo around the bulb المصباح (always faces the camera)
             glBegin(GL_TRIANGLE_FAN);
             glColor4f(1.0f, 0.85f, 0.55f, 0.55f);
             glVertex3f(x, y - 0.05f, z);
@@ -115,7 +115,8 @@ void drawLightGlow()
                 float t = k * 6.2831853f / 18.0f;
                 float c = 1.7f * cosf(t);
                 float sn = 1.7f * sinf(t);
-                glVertex3f(x + rx * c + ux * sn,
+                glVertex3f(
+                    x + rx * c + ux * sn,
                     y - 0.05f + ry * c + uy * sn,
                     z + rz * c + uz * sn);
             }

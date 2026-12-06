@@ -1,7 +1,7 @@
-// =============================================================================
+
 //  Props.cpp  -  Street props: lamp posts, trees, benches, bins, hydrants,
 //                traffic signals                                  (Haneen)
-// =============================================================================
+
 #include <GL/freeglut.h>
 #include <GL/glu.h>
 #include <cmath>
@@ -9,17 +9,17 @@
 
 namespace {
 
-    // ---- layout (matches NightCity.cpp: sidewalk is |x| = 4 .. 7) ---------------
+    //layout (matches NightCity.cpp: sidewalk is |x| = 4 .. 7) 
     constexpr float PI = 3.14159265f;
     constexpr float SIDEWALK_Y = 0.12f;
-    constexpr int   COUNT = LAMP_ROWS;   // props "slots" along the street (modules.h)
+    constexpr int   COUNT = LAMP_ROWS;  
     constexpr float Z0 = LAMP_Z0;
     constexpr float STEP = LAMP_STEP;
     constexpr float DRAW_DIST = 130.0f;
 
     constexpr float LAMP_X = 4.8f;
     constexpr float LAMP_H = 5.8f;
-    constexpr float LAMP_ARM = 1.6f;          // bulb x = 4.8 - 1.6 = LAMP_BULB_X
+    constexpr float LAMP_ARM = 1.6f;         
     constexpr float SIGNAL_X = 4.4f;
     constexpr float CROSSWALK_Z[2] = { 0.0f, -40.0f };
 
@@ -36,7 +36,7 @@ namespace {
     }
     float rand01(unsigned s) { return (hash32(s) & 0xFFFFu) / 65535.0f; }
 
-    // ---- primitives -------------------------------------------------------------
+    // primitives
     void box(float x, float y, float z, float sx, float sy, float sz) {
         glPushMatrix();
         glTranslatef(x, y, z);
@@ -80,7 +80,7 @@ namespace {
         glEnd();
     }
 
-    void discXY(float x, float y, float z, float r) {       // disc facing +/- z
+    void discXY(float x, float y, float z, float r) {       
         glBegin(GL_TRIANGLE_FAN);
         glVertex3f(x, y, z);
         for (int i = 0; i <= 14; i++) {
@@ -90,7 +90,7 @@ namespace {
         glEnd();
     }
 
-    // ---- lamp post --------------------------------------------------------------
+    // lamp post
     void lampBulbPos(int sx, float z, float& bx, float& by, float& bz) {
         bx = sx * (LAMP_X - LAMP_ARM);
         by = SIDEWALK_Y + LAMP_H - 0.09f;
@@ -124,7 +124,7 @@ namespace {
         glPopMatrix();
     }
 
-    // ---- tree -------------------------------------------------------------------
+    // tree 
     void drawTree(int sx, float z, unsigned seed) {
         float s = 0.85f + 0.4f * rand01(seed);
         float g = rand01(seed + 5);
@@ -159,7 +159,7 @@ namespace {
         glPopMatrix();
     }
 
-    // ---- bench, bin, hydrant ----------------------------------------------------
+    // bench, bin, hydrant 
     void drawBench(int sx, float z) {
         glPushMatrix();
         glTranslatef(sx * 6.3f, SIDEWALK_Y, z);
@@ -201,9 +201,8 @@ namespace {
         glPopMatrix();
     }
 
-    // ---- traffic signal ---------------------------------------------------------
-    // Pole beside the crosswalk; the head faces the traffic it serves.
-    // (Signals blink amber at night, so cars do not need to stop at them.)
+    // traffic signal 
+    
     void drawSignal(int sx, float z) {
         float fz = (sx > 0) ? 1.0f : -1.0f;
         glPushMatrix();
@@ -218,11 +217,10 @@ namespace {
         glPopMatrix();
     }
 
-} // namespace
+} 
 
-// =============================================================================
 //  drawProps  -  entry point called from NightCity.cpp
-// =============================================================================
+
 void drawProps() {
     if (!g_q) {
         g_q = gluNewQuadric();
@@ -243,7 +241,7 @@ void drawProps() {
     const int  ms = glutGet(GLUT_ELAPSED_TIME);
     const bool amberOn = ((ms / 500) % 2) == 0;
 
-    // ---- solid pass ---------------------------------------------------------
+    // solid pass 
     for (int k = 0; k < COUNT; k++) {
         float z = Z0 + STEP * k;
         for (int sx = -1; sx <= 1; sx += 2) {
@@ -263,7 +261,7 @@ void drawProps() {
         drawSignal(-1, CROSSWALK_Z[c] - 2.4f);
     }
 
-    // ---- self-lit pass (lamp bulbs, signal lenses) --------------------------
+    // self-lit pass (lamp bulbs, signal lenses)
     glDisable(GL_LIGHTING);
 
     for (int k = 0; k < COUNT; k++) {
@@ -298,7 +296,7 @@ void drawProps() {
             discXY(x, y, lz, 0.10f);                                           // amber
         }
 
-    // ---- additive glow pass (night only) ------------------------------------
+    // additive glow pass (night only) 
     if (night) {
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE);
@@ -306,7 +304,7 @@ void drawProps() {
         const GLfloat black[4] = { 0, 0, 0, 1 };
         glFogfv(GL_FOG_COLOR, black);          // additive + fog: fade to black
 
-        // (lamp-post light / glow belongs to Amin: drawLightGlow() in lighting.cpp)
+        
         if (amberOn)
             for (int c = 0; c < 2; c++)
                 for (int sx = -1; sx <= 1; sx += 2) {
